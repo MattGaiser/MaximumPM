@@ -1,0 +1,15 @@
+{
+  "name": "maximumpm-plugins",
+  "owner": {
+    "name": "MaximumPM",
+    "email": "support@example.com"
+  },
+  "plugins": [
+    {
+      "name": "meetings",
+      "source": ".",
+      "description": "AI-powered meeting transcript management. Sync from Recall.ai, search transcripts, generate summaries, track action items, and query meetings with natural language.",
+      "version": "0.1.0"
+    }
+  ]
+}

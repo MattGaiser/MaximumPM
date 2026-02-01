@@ -1,0 +1,67 @@
+{
+  "name": "meetings",
+  "description": "AI-powered meeting transcript management and querying. Search meetings, generate summaries, track action items, and ask questions about your meetings.",
+  "version": "0.1.0",
+  "commands": [
+    {
+      "name": "setup",
+      "description": "Check setup status or configure API keys",
+      "usage": "/meetings setup [--wizard] [--key <recall|openai|anthropic> <value>]"
+    },
+    {
+      "name": "sync",
+      "description": "Sync new meetings from Recall.ai",
+      "usage": "/meetings sync [--since YYYY-MM-DD] [--no-enrich]"
+    },
+    {
+      "name": "search",
+      "description": "Search meeting transcripts",
+      "usage": "/meetings search <query> [--date <filter>] [--limit N]"
+    },
+    {
+      "name": "ask",
+      "description": "Ask a natural language question about your meetings",
+      "usage": "/meetings ask <question> [--date <filter>] [--meeting <id>]"
+    },
+    {
+      "name": "summary",
+      "description": "Generate a summary for a time period",
+      "usage": "/meetings summary <date_filter> [--focus <topic>]"
+    },
+    {
+      "name": "actions",
+      "description": "List action items from meetings",
+      "usage": "/meetings actions [--date <filter>] [--assigned <name>] [--all]"
+    },
+    {
+      "name": "list",
+      "description": "List recent meetings",
+      "usage": "/meetings list [--date <filter>] [--platform <platform>] [--participant <name>] [--limit N]"
+    },
+    {
+      "name": "participants",
+      "description": "List all meeting participants",
+      "usage": "/meetings participants [--limit N]"
+    },
+    {
+      "name": "show",
+      "description": "Show details for a specific meeting",
+      "usage": "/meetings show <meeting_id>"
+    },
+    {
+      "name": "decisions",
+      "description": "Find decisions made in meetings",
+      "usage": "/meetings decisions [--topic <topic>] [--date <filter>]"
+    },
+    {
+      "name": "stats",
+      "description": "Show meeting statistics",
+      "usage": "/meetings stats"
+    },
+    {
+      "name": "auto-sync",
+      "description": "Manage automatic background syncing",
+      "usage": "/meetings auto-sync [start|stop|status] [--interval MINUTES]"
+    }
+  ]
+}
