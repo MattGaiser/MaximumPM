@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, date
 from pathlib import Path
-from typing import Any
+from typing import Any, Generator
 
 from pydantic import BaseModel, Field
 
 from ..config import config
+from ..logging_config import get_logger
+
+logger = get_logger(__name__)
 
 
 class Meeting(BaseModel):
@@ -45,6 +49,33 @@ class MeetingStore:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         return conn
+
+    @contextmanager
+    def transaction(self) -> Generator[sqlite3.Connection, None, None]:
+        """
+        Context manager for atomic transactions.
+
+        Usage:
+            with store.transaction() as conn:
+                store.save(meeting, conn=conn)
+                store.update_summary(meeting_id, summary, conn=conn)
+                # Automatically commits on success, rolls back on exception
+
+        Yields:
+            Active database connection within transaction
+        """
+        conn = self._get_connection()
+        conn.execute("BEGIN IMMEDIATE")  # Lock for write
+        try:
+            yield conn
+            conn.commit()
+            logger.debug("Transaction committed successfully")
+        except Exception as e:
+            conn.rollback()
+            logger.error(f"Transaction rolled back due to: {e}")
+            raise
+        finally:
+            conn.close()
 
     def _init_db(self) -> None:
         """Initialize the database schema."""
@@ -94,9 +125,19 @@ class MeetingStore:
 
             conn.commit()
 
-    def save(self, meeting: Meeting) -> None:
-        """Save or update a meeting."""
-        with self._get_connection() as conn:
+    def save(self, meeting: Meeting, conn: sqlite3.Connection | None = None) -> None:
+        """
+        Save or update a meeting.
+
+        Args:
+            meeting: Meeting object to save
+            conn: Optional connection for transaction support. If None, uses own connection.
+        """
+        should_close = conn is None
+        if conn is None:
+            conn = self._get_connection()
+
+        try:
             conn.execute(
                 """
                 INSERT INTO meetings (
@@ -131,7 +172,11 @@ class MeetingStore:
                     meeting.synced_at.isoformat(),
                 ),
             )
-            conn.commit()
+            if should_close:
+                conn.commit()
+        finally:
+            if should_close:
+                conn.close()
 
     def get(self, meeting_id: str) -> Meeting | None:
         """Get a meeting by ID."""

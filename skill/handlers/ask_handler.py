@@ -14,11 +14,12 @@ def handle_ask(args: list[str]) -> str:
     """
     Handle the ask command.
 
-    Usage: /meetings ask <question> [--date <filter>] [--meeting <id>]
+    Usage: /meetings ask <question> [--date <filter>] [--participant <name>] [--meeting <id>]
     """
     question_parts = []
     date_filter = None
     meeting_id = None
+    participant = None
 
     # Parse arguments
     i = 0
@@ -29,6 +30,9 @@ def handle_ask(args: list[str]) -> str:
         elif args[i] == "--meeting" and i + 1 < len(args):
             meeting_id = args[i + 1]
             i += 2
+        elif args[i] in ("--participant", "--speaker", "--from") and i + 1 < len(args):
+            participant = args[i + 1]
+            i += 2
         elif not args[i].startswith("--"):
             question_parts.append(args[i])
             i += 1
@@ -36,7 +40,7 @@ def handle_ask(args: list[str]) -> str:
             i += 1
 
     if not question_parts:
-        return "Usage: /meetings ask <question> [--date <filter>] [--meeting <id>]\n\nExample: /meetings ask \"What did we decide about the Q2 roadmap?\""
+        return "Usage: /meetings ask <question> [--date <filter>] [--participant <name>] [--meeting <id>]\n\nExamples:\n- /meetings ask \"What did we decide about the roadmap?\"\n- /meetings ask \"What did Kyle say?\" --date \"last week\""
 
     question = " ".join(question_parts)
 
@@ -46,6 +50,7 @@ def handle_ask(args: list[str]) -> str:
             question=question,
             meeting_id=meeting_id,
             date_filter=date_filter,
+            participant=participant,
         )
 
         # Format response

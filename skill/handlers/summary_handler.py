@@ -14,16 +14,20 @@ def handle_summary(args: list[str]) -> str:
     """
     Handle the summary command.
 
-    Usage: /meetings summary <date_filter> [--focus <topic>]
+    Usage: /meetings summary <date_filter> [--focus <topic>] [--participant <name>]
     """
     date_parts = []
     focus = None
+    participant = None
 
     # Parse arguments
     i = 0
     while i < len(args):
         if args[i] == "--focus" and i + 1 < len(args):
             focus = args[i + 1]
+            i += 2
+        elif args[i] in ("--participant", "--with") and i + 1 < len(args):
+            participant = args[i + 1]
             i += 2
         elif not args[i].startswith("--"):
             date_parts.append(args[i])
@@ -32,13 +36,13 @@ def handle_summary(args: list[str]) -> str:
             i += 1
 
     if not date_parts:
-        return "Usage: /meetings summary <date_filter> [--focus <topic>]\n\nExamples:\n- /meetings summary today\n- /meetings summary \"this week\"\n- /meetings summary \"last month\" --focus \"product decisions\""
+        return "Usage: /meetings summary <date_filter> [--focus <topic>] [--participant <name>]\n\nExamples:\n- /meetings summary today\n- /meetings summary \"this week\" --participant \"Kyle\"\n- /meetings summary \"last month\" --focus \"product decisions\""
 
     date_filter = " ".join(date_parts)
 
     try:
         rag = RAGEngine()
-        result = rag.summarize_period(date_filter=date_filter, focus=focus)
+        result = rag.summarize_period(date_filter=date_filter, focus=focus, participant=participant)
 
         # Format response
         lines = [f"## Meeting Summary: {result['period'].title()}", ""]

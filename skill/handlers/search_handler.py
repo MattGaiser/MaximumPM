@@ -14,10 +14,11 @@ def handle_search(args: list[str]) -> str:
     """
     Handle the search command.
 
-    Usage: /meetings search <query> [--date <filter>] [--limit N]
+    Usage: /meetings search <query> [--date <filter>] [--participant <name>] [--limit N]
     """
     query_parts = []
     date_filter = None
+    participant = None
     limit = 10
 
     # Parse arguments
@@ -25,6 +26,9 @@ def handle_search(args: list[str]) -> str:
     while i < len(args):
         if args[i] == "--date" and i + 1 < len(args):
             date_filter = args[i + 1]
+            i += 2
+        elif args[i] in ("--participant", "--speaker", "--from") and i + 1 < len(args):
+            participant = args[i + 1]
             i += 2
         elif args[i] == "--limit" and i + 1 < len(args):
             try:
@@ -39,15 +43,22 @@ def handle_search(args: list[str]) -> str:
             i += 1
 
     if not query_parts:
-        return "Usage: /meetings search <query> [--date <filter>] [--limit N]\n\nExample: /meetings search pricing discussion --date \"this week\""
+        return "Usage: /meetings search <query> [--date <filter>] [--participant <name>] [--limit N]\n\nExamples:\n- /meetings search pricing --date \"this week\"\n- /meetings search roadmap --participant \"Kyle\""
 
     query = " ".join(query_parts)
 
     try:
         search = MeetingSearch()
 
-        if date_filter:
-            results = search.search_with_date_filter(query, date_filter, limit=limit)
+        # Build search with filters
+        if date_filter or participant:
+            date_range = search._parse_date_filter(date_filter) if date_filter else (None, None)
+            results = search.search_transcripts(
+                query=query,
+                limit=limit,
+                date_range=date_range,
+                speaker=participant,
+            )
         else:
             results = search.search_transcripts(query, limit=limit)
 

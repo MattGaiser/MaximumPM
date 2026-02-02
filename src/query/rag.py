@@ -60,6 +60,7 @@ class RAGEngine:
         question: str,
         meeting_id: str | None = None,
         date_filter: str | None = None,
+        participant: str | None = None,
         num_chunks: int = 10,
     ) -> dict[str, Any]:
         """
@@ -69,26 +70,23 @@ class RAGEngine:
             question: Natural language question
             meeting_id: Limit to a specific meeting
             date_filter: Natural language date filter (e.g., "this week")
+            participant: Filter to content from a specific participant
             num_chunks: Number of transcript chunks to retrieve
 
         Returns:
             Dict with 'answer', 'sources', and 'chunks_used'
         """
-        # Search for relevant chunks
-        if date_filter:
-            results = self.search.search_with_date_filter(
-                query=question,
-                date_filter=date_filter,
-                limit=num_chunks,
-            )
-        else:
-            date_range = None
-            results = self.search.search_transcripts(
-                query=question,
-                limit=num_chunks,
-                meeting_id=meeting_id,
-                date_range=date_range,
-            )
+        # Parse date filter if provided
+        date_range = self.search._parse_date_filter(date_filter) if date_filter else (None, None)
+
+        # Search with all filters combined
+        results = self.search.search_transcripts(
+            query=question,
+            limit=num_chunks,
+            meeting_id=meeting_id,
+            date_range=date_range,
+            speaker=participant,
+        )
 
         if not results:
             return {
@@ -116,6 +114,7 @@ class RAGEngine:
         self,
         date_filter: str,
         focus: str | None = None,
+        participant: str | None = None,
     ) -> dict[str, Any]:
         """
         Generate a summary of meetings for a time period.
@@ -123,6 +122,7 @@ class RAGEngine:
         Args:
             date_filter: Natural language date filter (e.g., "this week", "last month")
             focus: Optional focus area (e.g., "decisions", "action items", "projects")
+            participant: Optional participant to filter meetings by
 
         Returns:
             Dict with 'summary', 'meetings_included', 'period'
@@ -130,16 +130,20 @@ class RAGEngine:
         # Parse date filter
         date_range = self.search._parse_date_filter(date_filter)
 
-        # Get meetings in range
-        meetings = self.meeting_store.list(
+        # Get meetings in range, optionally filtered by participant
+        meetings = self.search.search_meetings(
             start_date=date_range[0],
             end_date=date_range[1],
+            participant=participant,
             limit=50,
         )
 
         if not meetings:
+            msg = f"No meetings found for {date_filter}"
+            if participant:
+                msg += f" with {participant}"
             return {
-                "summary": f"No meetings found for {date_filter}.",
+                "summary": msg + ".",
                 "meetings_included": 0,
                 "period": date_filter,
             }

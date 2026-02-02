@@ -1,6 +1,6 @@
 {
   "name": "meetings",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "AI-powered meeting transcript management. Search meetings, generate summaries, track action items, and ask questions about your meetings synced from Recall.ai.",
   "author": {
     "name": "MaximumPM",

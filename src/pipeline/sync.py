@@ -13,6 +13,9 @@ from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn
 
 from ..config import config
+from ..logging_config import get_logger
+
+logger = get_logger(__name__)
 from ..db.sqlite_store import Meeting, MeetingStore
 from ..db.transcript_store import TranscriptStore
 from ..db.vector_store import VectorStore
@@ -125,8 +128,11 @@ class SyncPipeline:
             else:
                 console.print("[blue]Syncing all completed meetings[/blue]")
 
+        logger.info(f"Starting sync since={since.isoformat() if since else 'all'}")
+
         # Fetch completed bots
         bots = self.recall_client.list_completed_bots(since=since)
+        logger.info(f"Found {len(bots)} completed bot(s) from Recall.ai")
 
         if verbose:
             console.print(f"[green]Found {len(bots)} completed meeting(s)[/green]")
@@ -169,6 +175,7 @@ class SyncPipeline:
                 except Exception as e:
                     stats["errors"] += 1
                     stats["error_details"].append({"bot_id": bot.id, "error": str(e)})
+                    logger.error(f"Failed to process bot {bot.id}: {e}", exc_info=True)
                     if verbose:
                         console.print(f"[red]Error processing {bot.id}: {e}[/red]")
 
@@ -187,6 +194,8 @@ class SyncPipeline:
 
     def _process_bot(self, bot: Bot, enrich: bool = True) -> Meeting:
         """Process a single bot's meeting."""
+        logger.debug(f"Processing bot {bot.id}: {bot.bot_name}")
+
         # Get transcript
         utterances = self.recall_client.get_transcript(bot.id)
 
@@ -240,6 +249,7 @@ class SyncPipeline:
 
         if enrich and self.enricher:
             try:
+                logger.debug(f"Enriching meeting {meeting_id}")
                 enrichment = self.enricher.enrich_meeting(
                     utterances=utterances,
                     meeting_title=meeting_title,
@@ -248,7 +258,9 @@ class SyncPipeline:
                 summary = enrichment.get("summary")
                 action_items = enrichment.get("action_items", [])
                 topics = enrichment.get("topics", [])
+                logger.info(f"Enriched meeting {meeting_id}: {len(action_items)} action items, {len(topics)} topics")
             except Exception as e:
+                logger.warning(f"Enrichment failed for {meeting_id}: {e}", exc_info=True)
                 console.print(f"[yellow]Warning: Enrichment failed: {e}[/yellow]")
 
         # Create and save meeting record
@@ -269,6 +281,7 @@ class SyncPipeline:
         )
 
         self.meeting_store.save(meeting)
+        logger.info(f"Saved meeting {meeting_id}: '{meeting_title}' with {len(participants)} participants")
 
         return meeting
 

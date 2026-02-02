@@ -176,8 +176,11 @@ class VectorStore:
             filters.append(f"meeting_date >= '{start_date.isoformat()}'")
         if end_date:
             filters.append(f"meeting_date <= '{end_date.isoformat()}'")
+        # Speaker filter uses LIKE for partial matching (e.g., "Owen" matches "Owen Sem")
         if speaker:
-            filters.append(f"speaker = '{speaker}'")
+            # Escape single quotes in speaker name
+            speaker_escaped = speaker.replace("'", "''")
+            filters.append(f"text LIKE '%{speaker_escaped}%'")
 
         if filters:
             query = query.where(" AND ".join(filters))

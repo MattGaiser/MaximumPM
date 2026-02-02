@@ -4,10 +4,17 @@ from __future__ import annotations
 
 from typing import Any
 
-from anthropic import Anthropic
+from anthropic import Anthropic, APIError, APIConnectionError, RateLimitError
 
 from ..config import config
+from ..logging_config import get_logger
 from ..recall_client import Utterance
+from ..utils.retry import retry, RetryExhausted
+
+logger = get_logger(__name__)
+
+# Exceptions that should trigger a retry
+RETRYABLE_EXCEPTIONS = (APIConnectionError, RateLimitError)
 
 
 class MeetingEnricher:
@@ -29,6 +36,42 @@ class MeetingEnricher:
             raise ValueError("Anthropic API key is required for enrichment")
 
         self._client = Anthropic(api_key=self.api_key)
+        self._max_retries = 3
+        self._retry_delay = 2.0
+
+    def _call_api(self, prompt: str, max_tokens: int = 500) -> str:
+        """
+        Make an API call with retry logic.
+
+        Args:
+            prompt: The prompt to send to Claude
+            max_tokens: Maximum tokens in response
+
+        Returns:
+            Response text from Claude
+
+        Raises:
+            RetryExhausted: If all retries fail
+        """
+
+        @retry(
+            max_attempts=self._max_retries,
+            delay=self._retry_delay,
+            backoff=2.0,
+            exceptions=RETRYABLE_EXCEPTIONS,
+            on_retry=lambda e, attempt: logger.warning(
+                f"API call retry {attempt}/{self._max_retries}: {type(e).__name__}"
+            ),
+        )
+        def make_request() -> str:
+            response = self._client.messages.create(
+                model=self.model,
+                max_tokens=max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            )
+            return response.content[0].text
+
+        return make_request()
 
     def generate_summary(
         self,
@@ -64,13 +107,8 @@ Provide a summary with up to {max_bullets} bullet points covering:
 Format as markdown bullet points. Be concise - each point should be 1-2 sentences max.
 Do not include preamble, just output the bullet points."""
 
-        response = self._client.messages.create(
-            model=self.model,
-            max_tokens=500,
-            messages=[{"role": "user", "content": prompt}],
-        )
-
-        return response.content[0].text
+        logger.debug(f"Generating summary for meeting: {meeting_title}")
+        return self._call_api(prompt, max_tokens=500)
 
     def extract_action_items(
         self,
@@ -115,16 +153,13 @@ Output as a JSON array with objects having these fields:
 
 Only output the JSON array, no other text. If no action items found, output an empty array []."""
 
-        response = self._client.messages.create(
-            model=self.model,
-            max_tokens=1000,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        logger.debug(f"Extracting action items for meeting: {meeting_title}")
+        response_text = self._call_api(prompt, max_tokens=1000)
 
         import json
 
         try:
-            text = response.content[0].text.strip()
+            text = response_text.strip()
             # Handle potential markdown code blocks
             if text.startswith("```"):
                 text = text.split("\n", 1)[1]
@@ -163,16 +198,13 @@ List up to {max_topics} main topics or themes discussed in this meeting.
 Output as a JSON array of short topic strings (2-5 words each).
 Only output the JSON array, no other text."""
 
-        response = self._client.messages.create(
-            model=self.model,
-            max_tokens=200,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        logger.debug(f"Identifying topics for meeting: {meeting_title}")
+        response_text = self._call_api(prompt, max_tokens=200)
 
         import json
 
         try:
-            text = response.content[0].text.strip()
+            text = response_text.strip()
             if text.startswith("```"):
                 text = text.split("\n", 1)[1]
                 text = text.rsplit("```", 1)[0]
@@ -212,13 +244,10 @@ Transcript Sample:
 
 Output only the category name, nothing else."""
 
-        response = self._client.messages.create(
-            model=self.model,
-            max_tokens=50,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        logger.debug(f"Classifying meeting: {meeting_title}")
+        response_text = self._call_api(prompt, max_tokens=50)
 
-        classification = response.content[0].text.strip().lower()
+        classification = response_text.strip().lower()
 
         valid_types = [
             "one_on_one",
@@ -242,12 +271,22 @@ Output only the category name, nothing else."""
 
         Returns dict with 'summary', 'action_items', 'topics', 'meeting_type'
         """
-        return {
+        logger.info(f"Starting enrichment for meeting: {meeting_title}")
+
+        result = {
             "summary": self.generate_summary(utterances, meeting_title),
             "action_items": self.extract_action_items(utterances, meeting_title, participants),
             "topics": self.identify_topics(utterances, meeting_title),
             "meeting_type": self.classify_meeting(utterances, meeting_title, participants),
         }
+
+        logger.info(
+            f"Enrichment complete for '{meeting_title}': "
+            f"{len(result['action_items'])} actions, {len(result['topics'])} topics, "
+            f"type={result['meeting_type']}"
+        )
+
+        return result
 
     def _format_transcript(self, utterances: list[Utterance], max_chars: int = 15000) -> str:
         """Format utterances into readable transcript text, truncated if needed."""
