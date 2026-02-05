@@ -1,5 +1,5 @@
 from __future__ import annotations
 
-"""MaximumPM - AI-powered meeting transcript management."""
+"""Claude Meetings - AI-powered meeting transcript management."""
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"

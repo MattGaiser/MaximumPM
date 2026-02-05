@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MaximumPM - AI-powered meeting transcript management.
+Claude Meetings - AI-powered meeting transcript management.
 
 This is the main entry point for the CLI tool.
 Run with: python meetings.py <command> [options]

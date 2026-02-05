@@ -1,4 +1,4 @@
-"""Centralized logging configuration for MaximumPM."""
+"""Centralized logging configuration for Claude Meetings."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 LOG_DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 # Log file path
-LOG_FILE = Path(config.data_dir) / "maximumpm.log"
+LOG_FILE = Path(config.data_dir) / "claude-meetings.log"
 
 # Module-level logger cache
 _loggers: dict[str, logging.Logger] = {}
@@ -27,7 +27,7 @@ def setup_logging(
     log_to_console: bool = True,
 ) -> None:
     """
-    Set up the root logger for MaximumPM.
+    Set up the root logger for Claude Meetings.
 
     Args:
         level: Logging level (default: INFO)
@@ -43,7 +43,7 @@ def setup_logging(
     LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
     # Get root logger for our package
-    root_logger = logging.getLogger("maximumpm")
+    root_logger = logging.getLogger("claude_meetings")
     root_logger.setLevel(level)
 
     # Remove existing handlers
@@ -88,12 +88,12 @@ def get_logger(name: str) -> logging.Logger:
         setup_logging()
 
     # Normalize name to be under our package
-    if not name.startswith("maximumpm"):
-        # Convert src.module to maximumpm.module
+    if not name.startswith("claude_meetings"):
+        # Convert src.module to claude_meetings.module
         if name.startswith("src."):
-            name = "maximumpm." + name[4:]
+            name = "claude_meetings." + name[4:]
         else:
-            name = "maximumpm." + name
+            name = "claude_meetings." + name
 
     if name not in _loggers:
         _loggers[name] = logging.getLogger(name)
@@ -124,8 +124,8 @@ def silence_logger(name: str) -> None:
 
 
 def set_debug_mode() -> None:
-    """Enable debug mode for all MaximumPM loggers."""
-    root = logging.getLogger("maximumpm")
+    """Enable debug mode for all Claude Meetings loggers."""
+    root = logging.getLogger("claude_meetings")
     root.setLevel(logging.DEBUG)
     for handler in root.handlers:
         handler.setLevel(logging.DEBUG)

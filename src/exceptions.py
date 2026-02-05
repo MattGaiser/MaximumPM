@@ -1,15 +1,15 @@
-"""Custom exceptions for MaximumPM."""
+"""Custom exceptions for Claude Meetings."""
 
 from __future__ import annotations
 
 
-class MaximumPMError(Exception):
-    """Base exception for MaximumPM."""
+class MeetingsError(Exception):
+    """Base exception for Claude Meetings."""
 
     pass
 
 
-class ConfigurationError(MaximumPMError):
+class ConfigurationError(MeetingsError):
     """Configuration-related errors."""
 
     pass
@@ -25,7 +25,7 @@ class APIKeyMissingError(ConfigurationError):
         )
 
 
-class RecallAPIError(MaximumPMError):
+class RecallAPIError(MeetingsError):
     """Errors from Recall.ai API."""
 
     def __init__(self, message: str, status_code: int | None = None):
@@ -44,25 +44,25 @@ class TranscriptNotAvailableError(RecallAPIError):
         )
 
 
-class EmbeddingError(MaximumPMError):
+class EmbeddingError(MeetingsError):
     """Errors during embedding generation."""
 
     pass
 
 
-class VectorStoreError(MaximumPMError):
+class VectorStoreError(MeetingsError):
     """Errors with vector store operations."""
 
     pass
 
 
-class SearchError(MaximumPMError):
+class SearchError(MeetingsError):
     """Errors during search operations."""
 
     pass
 
 
-class SyncError(MaximumPMError):
+class SyncError(MeetingsError):
     """Errors during meeting sync."""
 
     pass

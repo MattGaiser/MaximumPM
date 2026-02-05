@@ -3,7 +3,7 @@ name: meetings
 description: AI-powered meeting transcript management. Sync from Recall.ai, search transcripts, generate summaries, track action items, list participants, and query meetings with natural language.
 ---
 
-This skill provides meeting transcript management through the MaximumPM system.
+This skill provides meeting transcript management through the Claude Meetings system.
 
 ## Setup
 

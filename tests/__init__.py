@@ -1,1 +1,1 @@
-# MaximumPM Test Suite
+# Claude Meetings Test Suite

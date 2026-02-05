@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Setup status checker for MaximumPM."""
+"""Setup status checker for Claude Meetings."""
 
 import os
 import sys
@@ -13,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 @dataclass
 class SetupStatus:
-    """Status of the MaximumPM setup."""
+    """Status of the Claude Meetings setup."""
 
     is_complete: bool
     venv_exists: bool
@@ -38,7 +38,7 @@ def get_project_root() -> Path:
 
 def check_setup_status(validate_keys: bool = False) -> SetupStatus:
     """
-    Check if MaximumPM is properly set up.
+    Check if Claude Meetings is properly set up.
 
     Args:
         validate_keys: If True, also validate API keys against their services
@@ -122,9 +122,9 @@ def get_setup_instructions(status: SetupStatus) -> str:
     project_root = get_project_root()
 
     lines = [
-        "## MaximumPM Setup Required",
+        "## Claude Meetings Setup Required",
         "",
-        "I notice MaximumPM isn't fully configured yet. Here's what's needed:",
+        "I notice Claude Meetings isn't fully configured yet. Here's what's needed:",
         "",
     ]
 

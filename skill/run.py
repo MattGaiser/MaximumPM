@@ -51,7 +51,7 @@ SETUP_EXEMPT_COMMANDS = {"setup", "auto-sync", "help"}
 
 
 HELP_TEXT = """
-## MaximumPM - Meeting Management Skill
+## Claude Meetings - Meeting Management Skill
 
 ### Commands
 

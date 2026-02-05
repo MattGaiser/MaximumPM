@@ -1,4 +1,4 @@
-# MaximumPM
+# Claude Meetings
 
 AI-powered meeting transcript management and querying system. Turns your Zoom/Google Meet/Teams meetings into a searchable, queryable knowledge base.
 
@@ -46,7 +46,7 @@ The easiest way to install is using the automated setup script:
 
 ```bash
 # Clone or download the project
-cd /path/to/MaximumPM
+cd /path/to/Claude Meetings
 
 # Run the setup script
 python setup.py
@@ -64,7 +64,7 @@ The setup script will:
 
 ```powershell
 # Navigate to project directory
-cd C:\path\to\MaximumPM
+cd C:\path\to\Claude Meetings
 
 # Create virtual environment
 python -m venv .venv
@@ -83,7 +83,7 @@ pip install -r requirements.txt
 
 ```bash
 # Navigate to project directory
-cd /path/to/MaximumPM
+cd /path/to/Claude Meetings
 
 # Create virtual environment
 python3 -m venv .venv
@@ -216,8 +216,8 @@ python meetings.py stats
    }
    EOF
 
-   # Symlink the MaximumPM project
-   ln -s /path/to/MaximumPM ~/.claude/plugins/marketplaces/local/plugins/meetings
+   # Symlink the Claude Meetings project
+   ln -s /path/to/Claude Meetings ~/.claude/plugins/marketplaces/local/plugins/meetings
 
    # Register the marketplace with Claude Code
    claude plugin marketplace add local ~/.claude/plugins/marketplaces/local
@@ -308,7 +308,7 @@ Participant matching is case-insensitive and supports partial names.
 ## Project Structure
 
 ```
-MaximumPM/
+Claude Meetings/
 ├── src/
 │   ├── config.py           # Configuration management
 │   ├── recall_client.py    # Recall.ai API client
@@ -345,9 +345,9 @@ MaximumPM/
 
 ## Logs
 
-Logs are written to `~/.maximumpm/logs/` (or `%USERPROFILE%\.maximumpm\logs\` on Windows):
+Logs are written to `~/.claude-meetings/logs/` (or `%USERPROFILE%\.claude-meetings\logs\` on Windows):
 
-- `maximumpm.log` - Main application log
+- `claude-meetings.log` - Main application log
 - Logs rotate daily, keeping 7 days of history
 
 Set log level via environment variable:
@@ -411,7 +411,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 Make sure you have write permissions to the project directory:
 
 ```bash
-chmod -R u+w /path/to/MaximumPM
+chmod -R u+w /path/to/Claude Meetings
 ```
 
 ### LanceDB/Tantivy installation fails

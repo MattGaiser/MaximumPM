@@ -1,4 +1,4 @@
-"""Pytest fixtures for MaximumPM tests."""
+"""Pytest fixtures for Claude Meetings tests."""
 
 from __future__ import annotations
 
