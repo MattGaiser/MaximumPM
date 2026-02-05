@@ -1,5 +1,5 @@
 [project]
-name = "claude-meetings"
+name = "meetingsmcp"
 version = "0.3.0"
 description = "AI-powered meeting transcript management and querying system"
 readme = "README.md"

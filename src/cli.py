@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Command-line interface for Claude Meetings."""
+"""Command-line interface for MeetingsMCP."""
 
 import sys
 from datetime import datetime
@@ -323,7 +323,7 @@ def main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Claude Meetings - AI-powered meeting transcript management",
+        description="MeetingsMCP - AI-powered meeting transcript management",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     subparsers = parser.add_subparsers(dest="command", help="Command to run")

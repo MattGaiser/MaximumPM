@@ -1,5 +1,5 @@
 """
-Background sync daemon for Claude Meetings.
+Background sync daemon for MeetingsMCP.
 
 Provides OS-agnostic scheduled syncing that works on Linux, macOS, Windows, and WSL.
 """
@@ -26,7 +26,7 @@ STATUS_FILE = Path(config.data_dir) / "daemon.status"
 
 def setup_logging() -> logging.Logger:
     """Set up logging for the daemon."""
-    logger = logging.getLogger("claude_meetings.daemon")
+    logger = logging.getLogger("meetingsmcp.daemon")
     logger.setLevel(logging.INFO)
 
     # File handler
@@ -202,9 +202,9 @@ def run_daemon(interval_minutes: int = 60, run_once: bool = False, sync_minute: 
     logger = setup_logging()
 
     if interval_minutes == 60:
-        logger.info(f"Starting Claude Meetings sync daemon (hourly at :{sync_minute:02d})")
+        logger.info(f"Starting MeetingsMCP sync daemon (hourly at :{sync_minute:02d})")
     else:
-        logger.info(f"Starting Claude Meetings sync daemon (every {interval_minutes} minutes)")
+        logger.info(f"Starting MeetingsMCP sync daemon (every {interval_minutes} minutes)")
 
     # Write PID file
     write_pid_file()

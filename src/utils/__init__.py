@@ -1,4 +1,4 @@
-"""Utility modules for Claude Meetings."""
+"""Utility modules for MeetingsMCP."""
 
 from .retry import retry, retry_with_result, RetryExhausted
 

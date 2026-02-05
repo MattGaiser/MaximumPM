@@ -1,1 +1,1 @@
-# Claude Meetings Test Suite
+# MeetingsMCP Test Suite

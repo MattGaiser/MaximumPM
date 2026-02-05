@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Configuration management for Claude Meetings."""
+"""Configuration management for MeetingsMCP."""
 
 import os
 from pathlib import Path

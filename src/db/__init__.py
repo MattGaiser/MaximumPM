@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-"""Database modules for Claude Meetings."""
+"""Database modules for MeetingsMCP."""
 
 from .sqlite_store import Meeting, MeetingStore
 from .vector_store import Chunk, VectorStore

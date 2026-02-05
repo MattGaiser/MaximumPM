@@ -1,10 +1,10 @@
-"""Custom exceptions for Claude Meetings."""
+"""Custom exceptions for MeetingsMCP."""
 
 from __future__ import annotations
 
 
 class MeetingsError(Exception):
-    """Base exception for Claude Meetings."""
+    """Base exception for MeetingsMCP."""
 
     pass
 

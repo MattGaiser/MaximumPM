@@ -1,4 +1,4 @@
-# Claude Meetings
+# MeetingsMCP
 
 AI-powered meeting transcript management and querying system. Turns your Zoom/Google Meet/Teams meetings into a searchable, queryable knowledge base.
 
@@ -46,7 +46,7 @@ The easiest way to install is using the automated setup script:
 
 ```bash
 # Clone or download the project
-cd /path/to/Claude Meetings
+cd /path/to/MeetingsMCP
 
 # Run the setup script
 python setup.py
@@ -64,7 +64,7 @@ The setup script will:
 
 ```powershell
 # Navigate to project directory
-cd C:\path\to\Claude Meetings
+cd C:\path\to\MeetingsMCP
 
 # Create virtual environment
 python -m venv .venv
@@ -83,7 +83,7 @@ pip install -r requirements.txt
 
 ```bash
 # Navigate to project directory
-cd /path/to/Claude Meetings
+cd /path/to/MeetingsMCP
 
 # Create virtual environment
 python3 -m venv .venv
@@ -216,8 +216,8 @@ python meetings.py stats
    }
    EOF
 
-   # Symlink the Claude Meetings project
-   ln -s /path/to/Claude Meetings ~/.claude/plugins/marketplaces/local/plugins/meetings
+   # Symlink the MeetingsMCP project
+   ln -s /path/to/MeetingsMCP ~/.claude/plugins/marketplaces/local/plugins/meetings
 
    # Register the marketplace with Claude Code
    claude plugin marketplace add local ~/.claude/plugins/marketplaces/local
@@ -308,7 +308,7 @@ Participant matching is case-insensitive and supports partial names.
 ## Project Structure
 
 ```
-Claude Meetings/
+MeetingsMCP/
 ├── src/
 │   ├── config.py           # Configuration management
 │   ├── recall_client.py    # Recall.ai API client
@@ -345,9 +345,9 @@ Claude Meetings/
 
 ## Logs
 
-Logs are written to `~/.claude-meetings/logs/` (or `%USERPROFILE%\.claude-meetings\logs\` on Windows):
+Logs are written to `~/.meetingsmcp/logs/` (or `%USERPROFILE%\.meetingsmcp\logs\` on Windows):
 
-- `claude-meetings.log` - Main application log
+- `meetingsmcp.log` - Main application log
 - Logs rotate daily, keeping 7 days of history
 
 Set log level via environment variable:
@@ -411,7 +411,7 @@ Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 Make sure you have write permissions to the project directory:
 
 ```bash
-chmod -R u+w /path/to/Claude Meetings
+chmod -R u+w /path/to/MeetingsMCP
 ```
 
 ### LanceDB/Tantivy installation fails
